@@ -1,5 +1,8 @@
 # Emberfall Valley — A Tiny Open World
 
+[![make.fun competition](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![make.fun rank](https://make.fun/badge/best-open-world-game-20261224-0000/Kayboji/emberfall-valley-open-world/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![make.fun reward](https://make.fun/badge/best-open-world-game-20261224-0000/Kayboji/emberfall-valley-open-world/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![make.fun competition](https://make.fun/api/competitions/best-open-world-game-20261224-0000/badge)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 [![make.fun entrant](https://make.fun/api/competitions/best-open-world-game-20261224-0000/badge?type=entrant)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 
