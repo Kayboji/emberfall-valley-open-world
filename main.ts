@@ -22,6 +22,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Emberfall Valley: a tiny open world of lanterns, a harbor, and one very round cat.
+const entryTitle = 'Emberfall Valley — a tiny open world';
+console.log(`Preparing the ${entryTitle} dossier...`);
+const screenshotNames = ['1-village.jpg', '2-valley-map.jpg', '3-lantern-harbor.jpg', '4-riding-mochi.jpg'];
+const coverScreenshot = screenshotNames[0];
+console.log(`Cover screenshot: ${coverScreenshot} (${screenshotNames.length} screenshots in screenshots/)`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
