@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emberfall Valley — A Tiny Open World</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#191038;
+    font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:#fff8ec; }
+  #world { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .hud { position:absolute; z-index:5; pointer-events:none; }
+  .card { background:linear-gradient(160deg, rgba(40,22,68,.84), rgba(20,12,44,.80));
+    border:1px solid rgba(255,214,150,.45); border-radius:14px;
+    box-shadow:0 8px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+  #questCard { top:16px; left:16px; width:348px; max-width:74vw; padding:12px 16px 13px; }
+  .kicker { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:#ffd696; }
+  #questTitle { font-size:20px; font-weight:800; margin:2px 0 3px; }
+  #questText { font-size:13.5px; line-height:1.45; color:#ffeedd; }
+  #questBarWrap { margin-top:9px; height:8px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
+  #questBar { height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,#ffb347,#ff7e5f,#ffd696); transition:width .5s ease; }
+  #objectiveLine { margin-top:9px; display:flex; align-items:center; gap:9px;
+    font-size:13.5px; font-weight:700; color:#ffe9bd; }
+  #objectiveArrow { display:inline-flex; width:27px; height:27px; flex:none; align-items:center;
+    justify-content:center; border-radius:50%; background:linear-gradient(180deg,#ffd696,#ff9a5c);
+    color:#3a1c07; font-size:15px; box-shadow:0 3px 12px rgba(255,150,80,.55); }
+  #shardLine { margin-top:6px; font-size:12.5px; color:#ffd696; letter-spacing:.04em; }
+  #rightHud { top:16px; right:16px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+  #clockCard { padding:8px 14px; display:flex; align-items:center; gap:10px; }
+  #clockIcon { font-size:20px; }
+  #clockTime { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #clockPhase { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#ffd696; }
+  #minimapCard { padding:8px; }
+  #minimap { display:block; border-radius:9px; }
+  #minimapLabel { text-align:center; font-size:10.5px; letter-spacing:.24em;
+    text-transform:uppercase; color:#ffd696; padding-top:6px; }
+  #controlsHint { left:16px; bottom:76px; font-size:12px; padding:7px 12px; color:#ffeedd; }
+  kbd { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+    border-bottom-width:2px; border-radius:5px; padding:0 5px; font-family:inherit; font-size:11px; }
+  #staminaCard { left:16px; bottom:16px; width:176px; padding:9px 12px; }
+  #staminaCard .lbl { font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+    color:#ffd696; margin-bottom:5px; }
+  #staminaTrack { height:7px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
+  #staminaBar { height:100%; width:100%; background:linear-gradient(90deg,#7ee8c7,#b8f7d4); border-radius:99px; }
+  #prompt { left:50%; bottom:19%; transform:translateX(-50%); padding:9px 18px; font-size:15px;
+    font-weight:700; display:none; white-space:nowrap; animation:bob 1.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{ transform:translateX(-50%) translateY(0);} 50%{ transform:translateX(-50%) translateY(-5px);} }
+  #toast { left:50%; top:17%; transform:translateX(-50%); padding:10px 22px; font-size:16px;
+    font-weight:800; display:none; white-space:nowrap; color:#ffe9bd; }
+  #dialogue { left:50%; bottom:26px; transform:translateX(-50%); width:min(660px,92vw);
+    padding:16px 20px 14px; display:none; pointer-events:auto; cursor:pointer; }
+  #dlgName { font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:#ffd696; margin-bottom:4px; }
+  #dlgText { font-size:16.5px; line-height:1.55; }
+  #dlgNext { text-align:right; font-size:12px; color:#ffd696; margin-top:8px; }
+  .overlay { position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 38%, rgba(30,14,58,.16), rgba(12,6,32,.68) 78%); }
+  .panel { text-align:center; padding:34px 46px 30px; max-width:min(640px,92vw); }
+  .panel .kicker { letter-spacing:.34em; }
+  .panel h1 { font-size:clamp(40px,7vw,66px); line-height:1.05; margin:8px 0 6px; font-weight:800;
+    background:linear-gradient(180deg,#fff3d6,#ffb347 55%,#ff7e5f);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,126,95,.35)); }
+  .panel p { font-size:15.5px; line-height:1.6; color:#ffedd6; }
+  .panel .keys { margin:16px 0 4px; font-size:13px; color:#ffeedd; line-height:2; }
+  .bigBtn { pointer-events:auto; margin-top:20px; border:none; cursor:pointer; font:inherit;
+    font-size:18px; font-weight:800; letter-spacing:.06em; color:#3a1c07; padding:14px 42px;
+    border-radius:99px; background:linear-gradient(180deg,#ffd696,#ff9a5c);
+    box-shadow:0 10px 30px rgba(255,140,80,.45), inset 0 1px 0 #fff8; }
+  .bigBtn:hover { filter:brightness(1.07); }
+  #winOverlay { display:none; }
+  #winStats { margin-top:14px; font-size:15px; color:#ffd696; line-height:1.9; }
+  #mapOverlay { display:none; background:rgba(12,6,32,.72); }
+  #mapPanel { padding:20px 24px 16px; text-align:center; }
+  #bigmap { display:block; border-radius:12px; }
+  #mapPanel .hint { margin-top:10px; font-size:12.5px; color:#ffd696; }
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+
+<div class="hud card" id="questCard">
+  <div class="kicker">✦ Main Quest</div>
+  <div id="questTitle">A Village at Dusk</div>
+  <div id="questText">Follow the path east and speak with Elder Mira in Emberfall Village.</div>
+  <div id="questBarWrap"><div id="questBar"></div></div>
+  <div id="objectiveLine"><span id="objectiveArrow">➤</span><span id="objectiveText">Emberfall Village</span></div>
+  <div id="shardLine">◆ Ember Shards 0 / 12</div>
+</div>
+
+<div class="hud" id="rightHud">
+  <div class="card" id="clockCard">
+    <span id="clockIcon">🌇</span>
+    <div><div id="clockTime">17:35</div><div id="clockPhase">Sunset</div></div>
+  </div>
+  <div class="card" id="minimapCard">
+    <canvas id="minimap" width="176" height="128"></canvas>
+    <div id="minimapLabel">Emberfall Valley · M = Map</div>
+  </div>
+</div>
+
+<div class="hud card" id="controlsHint"><kbd>W A S D</kbd> move &nbsp;<kbd>Shift</kbd> sprint &nbsp;<kbd>E</kbd> talk / ride &nbsp;<kbd>M</kbd> map &nbsp;<kbd>P</kbd> pause</div>
+<div class="hud card" id="staminaCard"><div class="lbl">Stamina</div>
+  <div id="staminaTrack"><div id="staminaBar"></div></div></div>
+<div class="hud card" id="prompt"></div>
+<div class="hud card" id="toast"></div>
+
+<div class="hud card" id="dialogue">
+  <div id="dlgName">Elder Mira</div>
+  <div id="dlgText"></div>
+  <div id="dlgNext">E / click ▸</div>
+</div>
+
+<div class="overlay" id="titleOverlay">
+  <div class="panel card">
+    <div class="kicker">A tiny open world</div>
+    <h1>Emberfall Valley</h1>
+    <p>The sun is setting over the river, the lighthouse is dark, and the valley's
+       Ember Shards are scattered from the shrine to the harbor. Roam freely on foot
+       or ride Mochi the pony, help the villagers, and bring the light back.</p>
+    <div class="keys"><kbd>W A S D</kbd> / arrows to roam &nbsp;·&nbsp; <kbd>Shift</kbd> sprint<br>
+      <kbd>E</kbd> talk, ride &amp; interact &nbsp;·&nbsp; <kbd>M</kbd> valley map</div>
+    <button class="bigBtn" id="playBtn">▶ &nbsp;Start Exploring</button>
+  </div>
+</div>
+
+<div class="overlay" id="mapOverlay">
+  <div class="card" id="mapPanel">
+    <div class="kicker">✦ Map of Emberfall Valley ✦</div>
+    <canvas id="bigmap" width="880" height="636"></canvas>
+    <div class="hint">Gold ring = your quest &nbsp;·&nbsp; ◆ = Ember Shard &nbsp;·&nbsp; press <kbd>M</kbd> to close</div>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="panel card">
+    <div class="kicker">✦ Quest complete ✦</div>
+    <h1>The Valley Glows Again</h1>
+    <p>The lighthouse beam sweeps the coast, the shrine bells ring over the river,
+       and Emberfall celebrates under the stars. Thank you, traveler.</p>
+    <div id="winStats"></div>
+    <button class="bigBtn" id="continueBtn">Keep Exploring</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
